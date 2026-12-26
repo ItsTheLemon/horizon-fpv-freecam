@@ -1,6 +1,6 @@
 id = "fpvfreecam"
 name = "FPV Freecam"
-version = "0.5.263-h1"
+version = "0.5.263-26.3-h1"
 authors = ["Kieran Beals (original)", "ItsTheLemon (Horizon port)"]
 license = "MPL-2.0"
 api = "0.2"
@@ -13,8 +13,8 @@ credits = "Original mod: FPV Freecam by Kieran Beals, https://modrinth.com/mod/f
 homepage = "https://github.com/ItsTheLemon/horizon-fpv-freecam"
 
 [native]
-game = "26.4.1"
-horizon = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
+game = "26.3"
+horizon = "c666da0ce8ba97d5542e9d321d40f9df10455e29"
 mixins = "4b21053b491513f3991272cca1898e39889de06c"
 
 # The world as the drone meets it.
