@@ -1,0 +1,110 @@
+id = "fpvfreecam"
+name = "FPV Freecam"
+version = "0.5.263-h1"
+authors = ["Kieran Beals (original)", "ItsTheLemon (Horizon port)"]
+license = "MPL-2.0"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+# YACL's textures and font (LGPL-3.0, src/yacl).
+namespaces = ["fpvfreecam_yacl"]
+description = "Fly a simulated FPV drone as a free camera, with a gamepad or a real radio controller. Unofficial Horizon port of FPV Freecam by Kieran Beals, https://modrinth.com/mod/fpv-freecam."
+credits = "Original mod: FPV Freecam by Kieran Beals, https://modrinth.com/mod/fpv-freecam"
+homepage = "https://github.com/ItsTheLemon/horizon-fpv-freecam"
+
+[native]
+game = "26.4.1"
+horizon = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
+
+# The world as the drone meets it.
+[[native.module]]
+id = "fpvfreecam_flight"
+file = "crates/horizon-client/src/game/interface/perspective.rs"
+name = "fpvfreecam_flight"
+source = "src/native/flight.rs"
+
+# The controllers.
+[[native.module]]
+id = "fpvfreecam_pads"
+file = "crates/horizon-client/src/game/interface/pad/hardware.rs"
+name = "fpvfreecam_pads"
+source = "src/native/pads.rs"
+
+# `CameraMixin`: one flight update for each frame, before the camera is placed
+[[native.mixin]]
+id = "frame"
+target = "horizon_client::game::perspective::Game<'_>::camera_view"
+kind = "HEAD"
+helper = "src/mixins/frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "self" },
+]
+
+# `GlfwInputBackend`: the controllers' state
+[[native.mixin]]
+id = "read_pads"
+target = "horizon_client::game::pad::Game<'_>::poll_pads"
+kind = "HEAD"
+helper = "src/mixins/read_pads.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "self" },
+]
+
+# ... which the game's own controller support does not get while the drone has it
+[[native.mixin]]
+id = "keep_pad"
+target = "horizon_client::game::pad::Game<'_>::poll_pads"
+kind = "MODIFY_EXPRESSION_VALUE"
+selector = "hardware.merge(&self.pad.injected)"
+ordinal = 0
+require = 1
+helper = "src/mixins/keep_pad.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "self" },
+    { name = "value", ty = "PadState", value = "$value" },
+]
+
+# `FpvFreecamModMenu`: the Config button
+[[native.mixin]]
+id = "open_config_screen"
+target = "horizon_client::game::native_hooks::Game<'_>::native_settings_refresh"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/open_config_screen.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "self" },
+    { name = "i", ty = "usize", value = "i" },
+]
+
+# ... and back to the Mods page
+[[native.mixin]]
+id = "close_config_screen"
+target = "horizon_client::game::native_hooks::Game<'_>::close_mod_screen"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/close_config_screen.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "self" },
+]
+
+# `DebugScreenEntryListMixin`: shown in F3 by default
+[[native.mixin]]
+id = "debug_options"
+target = "horizon_client::game::debug_options::Game<'_>::draw_debug_options"
+kind = "HEAD"
+helper = "src/mixins/debug_options.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "self" },
+]
+
+# `FpvFlightDebugEntry`: its lines, which join no group
+[[native.mixin]]
+id = "debug_lines"
+target = "horizon_client::game::debug_lines::Game<'_>::debug_entry_lines"
+kind = "HEAD"
+helper = "src/mixins/debug_lines.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "d", ty = "&mut Displayer", value = "&mut *d" },
+]
